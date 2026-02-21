@@ -178,7 +178,14 @@ func (a *Adapter) AddService(s *Service) error {
 			return err
 		}
 
-		if err = params.SetCharacteristicProperties(genericattributeprofile.GattCharacteristicProperties(char.Flags)); err != nil {
+		// Mask to the set of flags understood by WinRT.
+		winRTFlags := char.Flags & (CharacteristicBroadcastPermission |
+			CharacteristicReadPermission |
+			CharacteristicWriteWithoutResponsePermission |
+			CharacteristicWritePermission |
+			CharacteristicNotifyPermission |
+			CharacteristicIndicatePermission)
+		if err = params.SetCharacteristicProperties(genericattributeprofile.GattCharacteristicProperties(winRTFlags)); err != nil {
 			return err
 		}
 

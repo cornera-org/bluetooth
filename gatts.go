@@ -36,6 +36,10 @@ const (
 	CharacteristicWritePermission
 	CharacteristicNotifyPermission
 	CharacteristicIndicatePermission
+	// Requires an encrypted link for read access (BlueZ/Linux support).
+	CharacteristicReadEncryptionRequiredPermission
+	// Requires an encrypted link for write access (BlueZ/Linux support).
+	CharacteristicWriteEncryptionRequiredPermission
 )
 
 // Broadcast returns whether broadcasting of the value is permitted.
@@ -67,4 +71,14 @@ func (p CharacteristicPermissions) Notify() bool {
 // Indicate returns whether indications are permitted.
 func (p CharacteristicPermissions) Indicate() bool {
 	return p&CharacteristicIndicatePermission != 0
+}
+
+// ReadEncryptionRequired returns whether reading requires an encrypted link.
+func (p CharacteristicPermissions) ReadEncryptionRequired() bool {
+	return p&CharacteristicReadEncryptionRequiredPermission != 0
+}
+
+// WriteEncryptionRequired returns whether writing requires an encrypted link.
+func (p CharacteristicPermissions) WriteEncryptionRequired() bool {
+	return p&CharacteristicWriteEncryptionRequiredPermission != 0
 }

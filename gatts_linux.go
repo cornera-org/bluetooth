@@ -52,6 +52,33 @@ type bluezChar struct {
 	writeEvent func(client Connection, offset int, value []byte)
 }
 
+func makeBlueZCharFlags(flags CharacteristicPermissions) []string {
+	var out []string
+	if flags.Broadcast() {
+		out = append(out, "broadcast")
+	}
+	if flags.ReadEncryptionRequired() {
+		out = append(out, "encrypt-read")
+	} else if flags.Read() {
+		out = append(out, "read")
+	}
+	if flags.WriteWithoutResponse() {
+		out = append(out, "write-without-response")
+	}
+	if flags.WriteEncryptionRequired() {
+		out = append(out, "encrypt-write")
+	} else if flags.Write() {
+		out = append(out, "write")
+	}
+	if flags.Notify() {
+		out = append(out, "notify")
+	}
+	if flags.Indicate() {
+		out = append(out, "indicate")
+	}
+	return out
+}
+
 func (c *bluezChar) ReadValue(options map[string]dbus.Variant) ([]byte, *dbus.Error) {
 	// TODO: should we use the offset value? The BlueZ documentation doesn't
 	// clearly specify this. The go-bluetooth library doesn't, but I believe it
@@ -91,21 +118,7 @@ func (a *Adapter) AddService(s *Service) error {
 	objects[path] = serviceSpec
 
 	for i, char := range s.Characteristics {
-		// Calculate Flags field.
-		bluezCharFlags := []string{
-			"broadcast",              // bit 0
-			"read",                   // bit 1
-			"write-without-response", // bit 2
-			"write",                  // bit 3
-			"notify",                 // bit 4
-			"indicate",               // bit 5
-		}
-		var flags []string
-		for i := 0; i < len(bluezCharFlags); i++ {
-			if (char.Flags>>i)&1 != 0 {
-				flags = append(flags, bluezCharFlags[i])
-			}
-		}
+		flags := makeBlueZCharFlags(char.Flags)
 
 		// Export the properties of this characteristic.
 		charPath := path + dbus.ObjectPath("/char"+strconv.Itoa(i))
