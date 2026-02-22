@@ -102,6 +102,14 @@ func (a *Advertisement) Configure(options AdvertisementOptions) error {
 		manufacturerData[element.CompanyID] = element.Data
 	}
 
+	// BlueZ LEAdvertisement1.Type:
+	// - "peripheral" => connectable/scannable advertisement
+	// - "broadcast"  => non-connectable advertisement
+	advType := "peripheral"
+	if options.AdvertisementType == AdvertisingTypeNonConnInd {
+		advType = "broadcast"
+	}
+
 	// Build an org.bluez.LEAdvertisement1 object, to be exported over DBus.
 	// See:
 	// https://git.kernel.org/pub/scm/bluetooth/bluez.git/tree/doc/org.bluez.LEAdvertisement.rst
@@ -109,7 +117,7 @@ func (a *Advertisement) Configure(options AdvertisementOptions) error {
 	a.path = dbus.ObjectPath(fmt.Sprintf("/org/tinygo/bluetooth/advertisement%d", id))
 	propsSpec := map[string]map[string]*prop.Prop{
 		"org.bluez.LEAdvertisement1": {
-			"Type":             {Value: "broadcast"},
+			"Type":             {Value: advType},
 			"ServiceUUIDs":     {Value: serviceUUIDs},
 			"ManufacturerData": {Value: manufacturerData},
 			"LocalName":        {Value: options.LocalName},
