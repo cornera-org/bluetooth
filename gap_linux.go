@@ -49,6 +49,14 @@ var errAdvertisementNotStarted = errors.New("bluetooth: advertisement is not sta
 var errAdvertisementAlreadyStarted = errors.New("bluetooth: advertisement is already started")
 var errAdaptorNotPowered = errors.New("bluetooth: adaptor is not powered")
 
+func bluezAdvertisementType(typ AdvertisingType) string {
+	if typ == AdvertisingTypeNonConnInd {
+		return "broadcast"
+	}
+
+	return "peripheral"
+}
+
 // Unique ID per advertisement (to generate a unique object path).
 var advertisementID uint64
 
@@ -102,13 +110,7 @@ func (a *Advertisement) Configure(options AdvertisementOptions) error {
 		manufacturerData[element.CompanyID] = element.Data
 	}
 
-	// BlueZ LEAdvertisement1.Type:
-	// - "peripheral" => connectable/scannable advertisement
-	// - "broadcast"  => non-connectable advertisement
-	advType := "peripheral"
-	if options.AdvertisementType == AdvertisingTypeNonConnInd {
-		advType = "broadcast"
-	}
+	advType := bluezAdvertisementType(options.AdvertisementType)
 
 	// Build an org.bluez.LEAdvertisement1 object, to be exported over DBus.
 	// See:
